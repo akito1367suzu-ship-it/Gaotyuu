@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15483e">
+  <title>外注費の売上報告</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18332f;
+      --muted: #536963;
+      --line: #ccdad5;
+      --green: #185d4e;
+      --mint: #e9f4ee;
+      --focus: #147566;
+      font: 100%/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      color: var(--ink);
+      background: #f2f6f4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, select, input[type="radio"] { cursor: pointer; }
+    button { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 64px)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--line); background: #fff; }
+    .mast { display: flex; align-items: center; gap: 14px; padding: 20px 0; }
+    .brand { width: 44px; height: 44px; display: grid; place-items: center; background: var(--green); border-radius: 12px; flex: none; }
+    .doc-mark { width: 20px; height: 24px; border: 2px solid #fff; border-radius: 3px; position: relative; }
+    .doc-mark::before { content: ""; position: absolute; left: 3px; top: 5px; width: 10px; height: 2px; background: white; box-shadow: 0 5px white; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.35rem, 3vw, 1.75rem); letter-spacing: .03em; line-height: 1.4; }
+    h2 { font-size: 1.2rem; line-height: 1.45; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(310px, 1fr); gap: 24px; align-items: start; padding: 28px 0 max(42px, env(safe-area-inset-bottom)); }
+    form { display: grid; gap: 20px; min-width: 0; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .card-head { padding: 18px 24px; border-bottom: 1px solid #dfebe5; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+    .card-body { padding: 20px 24px 24px; display: grid; gap: 18px; }
+    .field { min-width: 0; }
+    #client-choices { margin-top: 8px; }
+    .field-label, legend { font-size: .875rem; font-weight: 700; color: #354f48; }
+    .field-label { display: block; margin-bottom: 6px; }
+    fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+    legend { padding: 0; margin-bottom: 6px; }
+    .twocol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice { position: relative; min-width: 0; }
+    .choice input { position: absolute; opacity: 0; top: 50%; left: 10px; width: 1px; height: 1px; }
+    .choice span { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 46px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; font-weight: 600; background: #fff; }
+    .choice input:checked + span { background: var(--mint); border-color: var(--green); color: #154b3d; box-shadow: inset 0 0 0 1px var(--green); }
+    .choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .company .choice span::before { content: ""; width: 13px; height: 13px; border: 1.5px solid #778881; border-radius: 50%; flex: none; }
+    .company .choice input:checked + span::before { background: var(--green); border-color: var(--green); box-shadow: inset 0 0 0 3px white; }
+    .control, select { width: 100%; min-width: 0; min-height: 46px; border: 1px solid #acbfb6; border-radius: 8px; background-color: #fff; padding: 9px 12px; }
+    input::placeholder { color: #697b73; }
+    input[type="date"] { appearance: none; -webkit-appearance: none; min-height: 46px; text-align: left; }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+    .select { position: relative; }
+    .select select { appearance: none; -webkit-appearance: none; padding-right: 32px; }
+    .select::after { content: ""; position: absolute; top: calc(50% - 5px); right: 14px; width: 7px; height: 7px; border-right: 2px solid #536b60; border-bottom: 2px solid #536b60; transform: rotate(45deg); pointer-events: none; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > .control, .row > .money { flex: 1; min-width: 0; }
+    .row > .select, .row > button { flex: none; }
+    .button-lite { background: #f4f8f5; border: 1px solid var(--line); border-radius: 8px; min-height: 46px; padding: 8px 12px; font-size: .9rem; font-weight: 650; color: var(--green); }
+    .button-lite:hover { background: var(--mint); }
+    .unit, .hint { color: var(--muted); font-size: .875rem; }
+    .room-input, .money { position: relative; min-width: 0; }
+    .room-input { flex: 1; }
+    .room-input .unit, .money .unit { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .room-input .unit { right: 12px; }
+    .room-input.number input { padding-right: 48px; }
+    .money .unit { left: 13px; font-weight: 700; font-size: 1rem; }
+    .money input { padding-left: 32px; font-variant-numeric: tabular-nums; }
+    .staff { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .staff span { font-size: .94rem; }
+    .expense { background: #f4f8f5; border-radius: 10px; padding: 14px; }
+    .expense select { background-color: #fff; }
+    .expense .field-label small { font-size: inherit; color: var(--muted); font-weight: 500; }
+    aside { position: sticky; top: 16px; }
+    .preview-card { border-color: #abc4b7; }
+    .preview-head { background: #194d40; color: white; border-bottom: 0; }
+    .preview-head h2 { display: flex; align-items: center; gap: 10px; }
+    .preview-head .doc-mark { transform: scale(.75); transform-origin: left center; margin-right: -4px; }
+    .preview-body { padding: 20px; }
+    .paper { background: #f9fbf8; border: 1px solid #dce6df; border-radius: 9px; padding: 18px 16px; }
+    #report { display: block; resize: none; width: 100%; box-sizing: border-box; border: none; padding: 0; border-radius: 2px; color: var(--ink); background: transparent; font-size: 1rem; line-height: 1.85; overflow: hidden; }
+    .action { display: block; min-height: 48px; border-radius: 8px; width: 100%; font-weight: 700; }
+    .copy { margin-top: 16px; background: var(--green); color: white; border: 1px solid var(--green); }
+    .copy:hover { background: #104736; }
+    .next { border: 1px solid var(--line); color: var(--green); background: #fff; margin-top: 8px; }
+    .next:hover { background: var(--mint); }
+    .notice:not(:empty) { margin-top: 8px; font-size: .875rem; color: #285c49; }
+    .error:not(:empty) { color: #9b3226; }
+    .preview-link { display: none; }
+    @media (max-width: 800px) {
+      .wrap { width: min(600px, calc(100% - 32px)); }
+      .layout { grid-template-columns: minmax(0,1fr); gap: 16px; padding-top: 16px; }
+      aside { position: static; }
+      .mast { padding: 14px 0; gap: 10px; }
+      .brand { width: 38px; height: 38px; border-radius: 10px; }
+      .preview-link { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: .875rem; font-weight: 650; color: var(--green); text-underline-offset: 3px; }
+      .card-head { padding: 14px 16px; }
+      .card-body, .preview-body { padding: 16px; }
+      form { gap: 16px; }
+    }
+    @media (max-width: 460px) {
+      .wrap { width: calc(100% - 24px); }
+      .twocol { gap: 8px; }
+      .staff { gap: 5px; }
+      .staff .choice span { font-size: .875rem; padding-inline: 2px; }
+      .row > .select select { padding-left: 8px; }
+      .expense { padding: 12px; }
+    }
+    @media (max-width: 350px) {
+      .card-body { padding-inline: 12px; }
+      .staff { grid-template-columns: 1fr 1fr; }
+      .twocol { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <div aria-hidden="true" class="brand"><span class="doc-mark"></span></div>
+    <h1>外注費の売上報告</h1>
+    <a class="preview-link" href="#preview">報告文へ</a>
+  </div></header>
+  <main class="wrap layout">
+    <form id="entry" autocomplete="off">
+      <section class="card" aria-labelledby="site-title">
+        <div class="card-head"><h2 id="site-title">会社・現場情報</h2></div>
+        <div class="card-body">
+          <fieldset>
+            <legend>自社</legend>
+            <div class="choices company">
+              <label class="choice"><input type="radio" name="company" value="wade" required><span>ウェイド</span></label>
+              <label class="choice"><input type="radio" name="company" value="made" required><span>🎯 メイドモア</span></label>
+            </div>
+          </fieldset>
+          <div class="twocol">
+            <div class="field">
+              <label class="field-label" for="format">報告書式</label>
+              <div class="select"><select id="format"><option value="standard">通常</option><option value="friend">フレンド</option></select></div>
+            </div>
+            <div class="field"><label class="field-label" for="date">現場日</label><input class="control" id="date" type="date" required></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="client">元請の会社名</label>
+            <input class="control" id="client" type="text" placeholder="新しい会社名を入力" enterkeyhint="done" aria-describedby="client-help" required>
+            <div id="client-choices" class="select" hidden>
+              <select id="client-picker" aria-label="登録済みの会社名から選ぶ"><option value="">登録済みの会社名から選ぶ</option></select>
+            </div>
+            <p class="hint" id="client-help">一度入力した会社名は、次回から選べます。</p>
+            <p id="client-notice" class="notice error" role="status"></p>
+          </div>
+          <div class="field" id="contract-field" hidden><label class="field-label" for="contract">契約番号</label><input class="control" id="contract" type="text" placeholder="契約番号を入力" disabled></div>
+          <div class="field">
+            <label class="field-label" for="property">物件名</label>
+            <div class="row"><input class="control" id="property" type="text" placeholder="物件名を入力・貼り付け" required><button class="button-lite" type="button" id="paste">貼り付け</button></div>
+            <p id="paste-note" class="notice" role="status"></p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="room">部屋番号・場所 <span class="hint">（任意）</span></label>
+            <div class="row">
+              <div class="room-input number" id="room-box"><input class="control" id="room" type="text" inputmode="numeric" placeholder="例：101"><span class="unit" id="room-unit">号室</span></div>
+              <div class="select"><select id="room-mode" aria-label="部屋番号の表記"><option value="number">号室を付ける</option><option value="text">自由入力</option></select></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="cost-title">
+        <div class="card-head"><h2 id="cost-title">受注額・外注費</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="revenue">元請からの受注額</label>
+            <div class="row">
+              <div class="money"><span class="unit" aria-hidden="true">¥</span><input class="control" id="revenue" type="text" inputmode="numeric" placeholder="金額を入力" required></div>
+              <div class="select"><select id="sales-tax" aria-label="受注額の税区分"><option>税別</option><option>税込</option></select></div>
+            </div>
+          </div>
+          <fieldset>
+            <legend>外注先</legend>
+            <div class="choices staff">
+              <label class="choice"><input type="radio" name="staff" value="片野" required><span>片野さん</span></label>
+              <label class="choice"><input type="radio" name="staff" value="三澤" required><span>三澤さん</span></label>
+              <label class="choice"><input type="radio" name="staff" value="八田" required><span>八田さん</span></label>
+              <label class="choice"><input type="radio" name="staff" value="高橋" required><span>高橋さん</span></label>
+            </div>
+          </fieldset>
+          <div class="field expense">
+            <label class="field-label" for="cost">外注費 <small id="staff-tax">（外注先を選択）</small></label>
+            <div class="row">
+              <div class="money"><span class="unit" aria-hidden="true">¥</span><input class="control" id="cost" type="text" inputmode="numeric" placeholder="金額を入力" required></div>
+              <div class="select"><select id="expense" aria-label="外注費の追加費用"><option>交通費</option><option>駐車場代</option></select></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </form>
+    <aside class="card preview-card" aria-labelledby="preview" id="preview-panel">
+      <div class="card-head preview-head"><h2 id="preview" tabindex="-1"><span class="doc-mark" aria-hidden="true"></span>提出用の報告文</h2></div>
+      <div class="preview-body">
+        <div class="paper"><textarea readonly id="report" aria-label="提出用の報告文" rows="6" spellcheck="false"></textarea></div>
+        <button id="copy" class="action copy" type="button">報告文をコピー</button>
+        <p class="notice" id="copy-note" role="status"></p>
+        <button id="next" class="action next" type="button">次の現場を作成</button>
+      </div>
+    </aside>
+  </main>
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const form = byId('entry');
+    const report = byId('report');
+    const staffTaxes = { 片野: '税別', 三澤: '税込', 八田: '税込', 高橋: '税込' };
+    const defaultExpenses = { standard: '交通費', friend: '駐車場代' };
+    let expensesByFormat = { ...defaultExpenses };
+    let previousFormat = 'standard';
+    let copiedReport = null;
+
+    const clientField = byId('client');
+    const clientPicker = byId('client-picker');
+    const savedClients = new Set();
+    const savingClients = new Set();
+    const storagePrefix = 'sales-report.client.v1:';
+    let writeClient = name => localStorage.setItem(storagePrefix + name, '1');
+
+    function addClientChoice(name) {
+      if (!name || savedClients.has(name)) return;
+      savedClients.add(name);
+      const option = new Option(name, name);
+      const next = Array.from(clientPicker.options).find(item =>
+        item.value && name.localeCompare(item.value, 'ja') < 0
+      );
+      clientPicker.add(option, next || null);
+      byId('client-choices').hidden = false;
+    }
+
+    async function rememberClient() {
+      const name = clientField.value.trim();
+      if (!name || savedClients.has(name) || savingClients.has(name)) return;
+      savingClients.add(name);
+      try {
+        await writeClient(name);
+        addClientChoice(name);
+        byId('client-notice').textContent = '';
+      } catch {
+        byId('client-notice').textContent = '会社名を保存できませんでした。報告文はそのまま作成できます。';
+      } finally {
+        savingClients.delete(name);
+      }
+    }
+
+    function loadBrowserClients() {
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith(storagePrefix)) addClientChoice(key.slice(storagePrefix.length));
+        }
+        window.addEventListener('storage', event => {
+          if (event.newValue && event.key?.startsWith(storagePrefix)) {
+            addClientChoice(event.key.slice(storagePrefix.length));
+          }
+        });
+      } catch {
+        byId('client-notice').textContent = 'このブラウザでは会社名の保存を利用できません。';
+      }
+    }
+
+    clientField.addEventListener('change', rememberClient);
+    clientField.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        clientField.blur();
+      }
+    });
+    clientPicker.addEventListener('change', () => {
+      if (clientPicker.value) {
+        clientField.value = clientPicker.value;
+        clientPicker.value = '';
+        onEdit();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) rememberClient();
+    });
+    window.addEventListener('pagehide', rememberClient);
+    loadBrowserClients();
+
+    function todayInJapan() {
+      const parts = new Intl.DateTimeFormat('en', {
+        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      const part = type => parts.find(item => item.type === type).value;
+      return [part('year'), part('month'), part('day')].join('-');
+    }
+
+    function moneyDigits(value) {
+      return value.normalize('NFKC').trim().replace(/^¥\s*/, '').replace(/円$/, '').trim().replace(/,/g, '');
+    }
+
+    function displayMoney(value) {
+      const digits = moneyDigits(value);
+      if (!/^\d+$/.test(digits)) return '〇〇';
+      return BigInt(digits).toLocaleString('ja-JP');
+    }
+
+    function resizeReport() {
+      report.style.height = 'auto';
+      report.style.height = report.scrollHeight + 'px';
+    }
+
+    function updateReport() {
+      const format = byId('format').value;
+      const isFriend = format === 'friend';
+      if (previousFormat !== format) {
+        expensesByFormat[previousFormat] = byId('expense').value;
+        byId('expense').value = expensesByFormat[format];
+        previousFormat = format;
+      }
+      byId('contract-field').hidden = !isFriend;
+      byId('contract').disabled = !isFriend;
+      byId('contract').required = isFriend;
+      const numericRoom = byId('room-mode').value === 'number';
+      const roomField = byId('room');
+      roomField.inputMode = numericRoom ? 'numeric' : 'text';
+      roomField.placeholder = numericRoom ? '例：101' : '例：B室・共用部';
+      byId('room-box').classList.toggle('number', numericRoom);
+      byId('room-unit').hidden = !numericRoom;
+      const room = numericRoom ? roomField.value.normalize('NFKC').trim().replace(/号室$/, '').trim() : roomField.value.trim();
+      roomField.setCustomValidity(numericRoom && roomField.value.trim() && !/^\d+$/.test(room) ? '数字を入力してください。B室などの場合は「自由入力」を選んでください。' : '');
+
+      for (const id of ['client', 'property', 'contract']) {
+        const field = byId(id);
+        field.setCustomValidity(field.value && !field.value.trim() ? '空白以外の文字を入力してください。' : '');
+      }
+      for (const id of ['revenue', 'cost']) {
+        const field = byId(id);
+        field.setCustomValidity(field.value && !/^\d+$/.test(moneyDigits(field.value)) ? '金額は0以上の整数で入力してください。' : '');
+      }
+      const client = byId('client').value.trim() || '〇〇';
+      const property = byId('property').value.trim() || '〇〇';
+      const [, month, day] = byId('date').value.split('-');
+      const date = day ? Number(month) + '/' + Number(day) : '月/日';
+      const staff = form.elements.staff.value;
+      const tax = staffTaxes[staff] || '';
+      byId('staff-tax').textContent = staff ? '（' + tax + '）' : '（外注先を選択）';
+      const prefix = form.elements.company.value === 'made' ? '🎯' : '';
+      const lines = [prefix + client];
+      if (isFriend) {
+        lines.push(date, '契約番号：' + (byId('contract').value.trim() || '〇〇'), '物件名：' + property, '号室：' + room);
+      } else {
+        const roomLabel = room && numericRoom ? room + '号室' : room;
+        lines.push([date, property, roomLabel].filter(Boolean).join(' '));
+      }
+      lines.push('', '¥' + displayMoney(byId('revenue').value) + byId('sales-tax').value + 'で受けて、',
+        '¥' + displayMoney(byId('cost').value) + tax + '+' + byId('expense').value + 'で',
+        (staff || '〇〇') + 'さんに外注');
+      report.value = lines.join('\n');
+      resizeReport();
+    }
+
+    function showCopyNote(message, error = false) {
+      const note = byId('copy-note');
+      note.classList.toggle('error', error);
+      note.textContent = message;
+    }
+
+    function onEdit() {
+      showCopyNote('');
+      byId('paste-note').textContent = '';
+      updateReport();
+    }
+
+    form.addEventListener('input', onEdit);
+    form.addEventListener('change', onEdit);
+    form.addEventListener('submit', event => event.preventDefault());
+    byId('paste').addEventListener('click', async () => {
+      const property = byId('property');
+      try {
+        const text = await navigator.clipboard.readText();
+        const name = text.trim().replace(/[\r\n]+/g, ' ');
+        if (!name) throw new Error('empty');
+        property.value = name;
+        onEdit();
+        byId('paste-note').textContent = '物件名を貼り付けました。';
+      } catch {
+        property.focus();
+        property.select();
+        byId('paste-note').textContent = '入力欄を長押しして「ペースト」、またはキーボードで貼り付けてください。';
+      }
+    });
+
+    byId('copy').addEventListener('click', async () => {
+      rememberClient();
+      updateReport();
+      if (!form.reportValidity()) {
+        showCopyNote('入力内容を確認してください。', true);
+        return;
+      }
+      const text = report.value;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        report.focus();
+        report.select();
+        report.setSelectionRange(0, report.value.length);
+        try { copied = document.execCommand('copy'); } catch { /* 手動コピー用に選択を残す */ }
+      }
+      if (copied) {
+        copiedReport = text;
+        showCopyNote('コピーしました。提出先にそのまま貼り付けられます。');
+      } else {
+        showCopyNote('報告文を選択しました。「コピー」でコピーしてください。');
+      }
+    });
+
+    byId('next').addEventListener('click', () => {
+      const hasEntry = form.elements.company.value || form.elements.staff.value ||
+        ['client', 'property', 'room', 'contract', 'revenue', 'cost'].some(id => byId(id).value);
+      if (hasEntry && report.value !== copiedReport && !window.confirm('入力中の内容を消して、次の現場を作成しますか？')) return;
+      form.reset();
+      previousFormat = 'standard';
+      expensesByFormat = { ...defaultExpenses };
+      copiedReport = null;
+      byId('date').value = todayInJapan();
+      onEdit();
+      form.querySelector('[name="company"]').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+
+    byId('date').value = todayInJapan();
+    updateReport();
+    window.addEventListener('resize', resizeReport);
+    if (document.fonts) document.fonts.ready.then(resizeReport);
+  </script>
+</body>
+</html>
